@@ -19,7 +19,7 @@ $$
 
 [ContactClasses](SmoothedSDP/ContactClasses.lean) derives the needed hypotheses for nonempty selected matrix labels in the large grid regime. In particular, a label records the integer $D^2$.
 
-A band shape records cumulative pivot counts $k_0=0,\ldots,k_L=r$. Here $k_{i+1}$ counts the pivots at least $R^{-s_{i+1}}$. Write $N_i=nk_{i+1}-k_{i+1}(k_{i+1}-1)/2$, $N_{-1}=0$, $J=N_{L-1}$ and $j_i^+=(N_i-m)_+-(N_{i-1}-m)_+$. For each shape, the [explicit upper bound](SmoothedSDP/ClassCount.lean) on the number of classes is
+A band shape records cumulative pivot counts $k_0=0,\ldots,k_L=r$. Here $k_{i+1}$ counts the pivots at least $R^{-s_{i+1}}$. Write $N_i=nk_{i+1}-k_{i+1}(k_{i+1}-1)/2$, $N_{-1}=0$, $J=N_{L-1}$ and $`j_i^+=(N_i-m)_+-(N_{i-1}-m)_+`$. For each shape, the [explicit upper bound](SmoothedSDP/ClassCount.lean) on the number of classes is
 
 $$
  n^{80em+J} W^{131e\xi m} D^{\min(m,J)}
@@ -36,9 +36,9 @@ Appendix E and the Lean proof choose a square submatrix of maximal absolute dete
 2. Choose a square submatrix $K$ of $Q$ with maximal absolute determinant. By Cramer's rule all labels lie in $K[-1,1]^e\cap\mathbb Z^e$. Two labels in this box congruent modulo $3K\mathbb Z^e$ agree. [LabelBox](SmoothedSDP/LabelBox.lean) bounds the list size by $3^e|\det K|\le n^{2e}D$ and by $W^\beta$. Each label admits a lift under $Q$ in $[-1,1]^p$. [LabelKeys](SmoothedSDP/LabelKeys.lean) counts the possible $K$ using the basis length product, at cost at most $n^{18em}W^{2e\xi m}$.
 3. For a list $S$ of two or more labels in an interval of radius $2R^{-s}$, subtract one member from all the others. The translated set has the same size, its lifts have entries bounded by two and its span has dimension $h\ge1$. [WindowHeight](SmoothedSDP/WindowHeight.lean) constructs a primitive matrix $P$ annihilating this span with $e-h$ rows. It proves
 
-   $$
-     \operatorname{height}(PQ)\,|S|\le D(6p)^h.
-   $$
+   ```math
+     \mathrm{height}(PQ)\,|S|\le D(6p)^h.
+   ```
 
    The proof combines [counting in integer coordinates](SmoothedSDP/LabelCount.lean) with a [Schur complement of the Gram matrix](SmoothedSDP/HeightLayer.lean). A maximal determinant in the difference coordinates bounds the number of differences and cancels against the determinant in the height estimate.
 
@@ -62,13 +62,13 @@ When the earlier labels are known, the Schur complement predicts every remaining
 
 For $J\le m$ all $j_i^+$ vanish and [short_core](SmoothedSDP/MatrixCase.lean#L34) suffices. The following results address $J>m$.
 
-- **Equations (37), (42) and (43).** [ClassGeometry](SmoothedSDP/ClassGeometry.lean) bounds the Frobenius norm of $S_*H$ at the projection in the class. [PivotLDL](SmoothedSDP/PivotLDL.lean) proves $H=L_H\operatorname{diag}(\delta)L_H^\top$ with the permutation incorporated into the rows of $L_H$. [PivotInverse](SmoothedSDP/PivotInverse.lean) bounds inverse entries by $2^n$. [LiftedContact](SmoothedSDP/LiftedContact.lean#L26) gives $|(L_H^\top S_* L_H)_{jl}|\le R^{-A+s_{i+1}+4}$ on the whole prefix through band $i$.
+- **Equations (37), (42) and (43).** [ClassGeometry](SmoothedSDP/ClassGeometry.lean) bounds the Frobenius norm of $`S_*H`$ at the projection in the class. [PivotLDL](SmoothedSDP/PivotLDL.lean) proves $H=L_H\mathrm{diag}(\delta)L_H^\top$ with the permutation incorporated into the rows of $L_H$. [PivotInverse](SmoothedSDP/PivotInverse.lean) bounds inverse entries by $2^n$. [LiftedContact](SmoothedSDP/LiftedContact.lean#L26) gives $`|(L_H^\top S_* L_H)_{jl}|\le R^{-A+s_{i+1}+4}`$ on the whole prefix through band $i$.
 - **Equation (44).** [PivotRight](SmoothedSDP/PivotRight.lean) fills out a symmetric matrix from the prescribed core entries and undoes the congruence. [CoreOperator](SmoothedSDP/CoreOperator.lean) uses ordinary symmetric entries for this map. [CompleteKernel](SmoothedSDP/CompleteKernel.lean) completes the kernel basis before the contact is observed. [RealMinor](SmoothedSDP/RealMinor.lean) chooses a minor of maximal absolute determinant. Expanding the determinant of a right inverse product gives a lower bound. Replacing one column at a time gives an inverse bound by Cramer's rule. [CoreMinor](SmoothedSDP/CoreMinor.lean#L68) proves, for the same minor,
 
-  $$
+  ```math
    |\det D_*|\ge n^{-8n^3},\qquad
    \|D_*^{-1}\|_F\le R,\qquad J-e\le |K|\le J.
-  $$
+  ```
 
 - **Equation (45).** [CoreSplit](SmoothedSDP/CoreSplit.lean) and [SelectedColumns](SmoothedSDP/SelectedColumns.lean) separate the selected variables using the actual grid identity. The completion columns have zero coefficient. For fixed parameters the [center](SmoothedSDP/PivotEvent.lean) is unchanged when the selected columns are changed.
 - **Equation (46).** [PivotTransfer](SmoothedSDP/PivotTransfer.lean) and [BandErrors](SmoothedSDP/BandErrors.lean) set the finest errors equal to the true measurements beyond the first band. Coarsening truncates the next band for any allowed error vector, changing each residual by at most $W^{-100n^4}$ times the new radius. [FreshColumn](SmoothedSDP/FreshColumn.lean) and [SelectedFresh](SmoothedSDP/SelectedFresh.lean) prove the fresh column estimate uniformly in the center for each fixed parameter value. [secondDrawEvent.pivot_event](SmoothedSDP/PivotEvent.lean#L96) proves that every qualifying second draw satisfies the finest inequalities and fresh tests for some minor.

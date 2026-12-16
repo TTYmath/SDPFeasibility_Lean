@@ -14,12 +14,12 @@ These machines precede determinant evaluation. The separate [conditional reducti
 
 ## Recurrence and exactness
 
-Write $c_k$ for the coefficient of $t^k$ in $\det(I+tA)$ and $B_k$ for the corresponding coefficient matrix of $\operatorname{adj}(I+tA)$. Start at $c_0=1$, $B_0=I$. For $0\le k<n$ compute
+Write $c_k$ for the coefficient of $t^k$ in $\det(I+tA)$ and $B_k$ for the corresponding coefficient matrix of $\mathrm{adj}(I+tA)$. Start at $c_0=1$, $B_0=I$. For $`0\le k<n`$ compute
 
-$$
- c_{k+1}=\frac{\operatorname{tr}(A B_k)}{k+1},
+```math
+ c_{k+1}=\frac{\mathrm{tr}(A B_k)}{k+1},
  \qquad B_{k+1}=c_{k+1}I-A B_k.
-$$
+```
 
 [FLRecurrence](SmoothedSDP/FLRecurrence.lean#L64) proves these identities by differentiating the determinant column by column and using the polynomial adjugate identity. The only division is by a positive integer. The [last coefficient](SmoothedSDP/FLRecurrence.lean#L84) is $\det A$.
 
@@ -41,12 +41,12 @@ The [uniformity argument](SmoothedSDP/DetTime.lean#L54) indexes proofs by legal 
 
 [FLPSD](SmoothedSDP/FLPSD.lean#L31) proves that $A\succeq0$ exactly when $c_1,\ldots,c_n$ are nonnegative for symmetric rational $A$. It uses the reversed characteristic polynomial of $-A$ and the [spectral criterion](SmoothedSDP/PSDCoefficients.lean). [UniformPSD](SmoothedSDP/UniformPSD.lean#L47) implements the preliminary tests in the two sign algorithms without an exact feasibility call.
 
-For one primal equality $\operatorname{tr}(AX)=b$ with $X\succeq0$, [oneRow_iff](SmoothedSDP/OneRow.lean#L34) gives the following decisions.
+For one primal equality $\mathrm{tr}(AX)=b$ with $X\succeq0$, [oneRow_iff](SmoothedSDP/OneRow.lean#L34) gives the following decisions.
 
 | Target | Feasibility criterion |
 | --- | --- |
 | $b=0$ | Always feasible, by $X=0$ |
-| $b<0$ | $A$ has a negative eigenvalue |
+| $`b<0`$ | $A$ has a negative eigenvalue |
 | $b>0$ | $-A$ has a negative eigenvalue |
 
 A rank-one positive semidefinite matrix from the corresponding direction can be scaled to the required nonzero trace. In the opposite direction, the trace pairing of two positive semidefinite matrices is nonnegative.

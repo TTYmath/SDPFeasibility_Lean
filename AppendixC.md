@@ -6,7 +6,7 @@ $$
  \frac{|S|}{W^{md}}\le W^{-\xi m/2}.
 $$
 
-The theorem requires $n\ge3$, $1\le m\le n^2$, $m,\ell\le N$, $W\ge n^{10000}$ and $0<\xi\le0.18$. The proof of [Proposition 2](SmoothedSDP/Proposition2.lean#L54) constructs the contacts itself and uses a larger cutoff to cover all three cases. The [weakened bound](SmoothedSDP/HighProfile.lean#L61) gives the exponent $-\xi m/360$ needed there.
+The theorem requires $n\ge3$, $1\le m\le n^2$, $m,\ell\le N$, $W\ge n^{10000}$ and $`0<\xi\le0.18`$. The proof of [Proposition 2](SmoothedSDP/Proposition2.lean#L54) constructs the contacts itself and uses a larger cutoff to cover all three cases. The [weakened bound](SmoothedSDP/HighProfile.lean#L61) gives the exponent $-\xi m/360$ needed there.
 
 Appendix C and its formalization choose one class of inputs at each step and prove a lower bound on its size. This removes the need to sum over complete records of different lengths.
 
@@ -14,7 +14,7 @@ Appendix C and its formalization choose one class of inputs at each step and pro
 
 [HighArray](SmoothedSDP/HighArray.lean) lists each upper triangle once and doubles the off-diagonal coefficients of $Y$. It verifies injectivity, the exact grid cardinality, and (51) for each ordered pair of exceptional draws. Applying (51) in both orders gives the two inequalities used in a collision. The contacts can depend on the entire draw.
 
-Fix $H=W^{1/100}$ and $G=\xi m$. The [induction](SmoothedSDP/HighInduction.lean#L33) keeps an upper bound $s$ on each excluded space's cost. If $s<G$, the target is a set of distinct translated arrays of cardinality at least
+Fix $H=W^{1/100}$ and $G=\xi m$. The [induction](SmoothedSDP/HighInduction.lean#L33) keeps an upper bound $s$ on each excluded space's cost. If $`s<G`$, the target is a set of distinct translated arrays of cardinality at least
 
 $$
  2 W^{(G-s)/2}|S|
@@ -24,14 +24,14 @@ for the current input set $S$. [Boost](SmoothedSDP/HighBoostBase.lean) also requ
 
 ## 2. Directions and the least scale
 
-For an excluded rational space $E$, the cost is $\log_W\det E+0.03\dim E$. The [invariant](SmoothedSDP/HighSpaceBase.lean) says that no rational extension of $E$ has lower cost. [HighSpaceMin](SmoothedSDP/HighSpaceMin.lean) proves existence of a minimizing extension. The [height argument](SmoothedSDP/HighSpace.lean) gives separation $H^{-3}$ between distinct projected integer points in $L=E^\perp$. When $s<G$, both projected directions have norm above the contact threshold.
+For an excluded rational space $E$, the cost is $\log_W\det E+0.03\dim E$. The [invariant](SmoothedSDP/HighSpaceBase.lean) says that no rational extension of $E$ has lower cost. [HighSpaceMin](SmoothedSDP/HighSpaceMin.lean) proves existence of a minimizing extension. The [height argument](SmoothedSDP/HighSpace.lean) gives separation $H^{-3}$ between distinct projected integer points in $L=E^\perp$. When $`s<G`$, both projected directions have norm above the contact threshold.
 
-[HighPivot](SmoothedSDP/HighPivot.lean) projects scaled ambient coordinate vectors, rounds them in $L$ and includes both signs. A pivot $e$ from this fixed list has $e^\top x\ge\|\Pi_L x\|$. Normalize $a=\Pi_L x/(e^\top x)$ and use $b,f,K$ for the other side. Both directions have norm at most one. [HighScale](SmoothedSDP/HighScale.lean#L104) uses a finite pigeonhole argument to obtain the least $1\le q\le H^{26m}$ with
+[HighPivot](SmoothedSDP/HighPivot.lean) projects scaled ambient coordinate vectors, rounds them in $L$ and includes both signs. A pivot $e$ from this fixed list has $`e^\top x\ge\|\Pi_L x\|`$. Normalize $a=\Pi_L x/(e^\top x)$ and use $b,f,K$ for the other side. Both directions have norm at most one. [HighScale](SmoothedSDP/HighScale.lean#L104) uses a finite pigeonhole argument to obtain the least $1\le q\le H^{26m}$ with
 
-$$
+```math
  \|qa-\Pi_L z\|\le H^{-25}\quad\text{or}\quad
  \|qb-\Pi_K z'\|\le H^{-25}
-$$
+```
 
 for integral $z$ or $z'$. If necessary, reverse the roles and use $-U^\top$. The [scale estimate](SmoothedSDP/HighScaleBounds.lean) bounds the normalized error in (51) uniformly over all these choices.
 
@@ -39,15 +39,15 @@ for integral $z$ or $z'$. If necessary, reverse the roles and use $-U^\top$. The
 
 The proof uses a ball intersected with a strip in ambient dimension $p$,
 
-$$
+```math
  B=\{x\in L:\|x\|\le R,\ |a^\top x|\le S_0\}.
-$$
+```
 
 [slab_transfer](SmoothedSDP/HighTransfer.lean#L73) proves that if every projected integer vector bounded in absolute pairing by $2p$ throughout $B$ vanishes, then every point of $L$ is within $p^2B$ of an integer vector in $L$.
 
 * [HighSeparate](SmoothedSDP/HighSeparate.lean) chooses a maximal-dimensional rational subspace already covered at the appropriate scale. A primitive integer quotient describes the remaining directions.
 * [HighPolar](SmoothedSDP/HighPolar.lean#L72) chooses determinant-maximizing columns in the quotient image of the body. Minkowski's theorem and Cramer's rule yield either a nonzero integer point in the enlarged image or a small nonzero integer functional. [HighTransfer](SmoothedSDP/HighTransfer.lean) rules out the latter by the hypothesis and uses the former to force full coverage.
-* For $R=H^{29}$ and $S_0=H^{31}/q$, [HighNoHit](SmoothedSDP/HighNoHit.lean) rules out a small nonzero projected integer vector $l$. Testing in the pivot direction gives $j=e^\top l\in\mathbb Z$, $|j|<q$, and $\|l-ja\|\le H^{-25}$. Nonzero $j$ contradicts leastness of $q$. Zero $j$ contradicts spacing. [HighSpan](SmoothedSDP/HighSpan.lean#L85) extracts at most $p$ integral spanning vectors with both bounds enlarged by $3p^2$.
+* For $R=H^{29}$ and $S_0=H^{31}/q$, [HighNoHit](SmoothedSDP/HighNoHit.lean) rules out a small nonzero projected integer vector $l$. Testing in the pivot direction gives $j=e^\top l\in\mathbb Z$, $`|j|<q`$, and $`\|l-ja\|\le H^{-25}`$. Nonzero $j$ contradicts leastness of $q$. Zero $j$ contradicts spacing. [HighSpan](SmoothedSDP/HighSpan.lean#L85) extracts at most $p$ integral spanning vectors with both bounds enlarged by $3p^2$.
 
 This proves the transference estimate needed here without assuming the external transference theorem quoted in the paper.
 
@@ -57,7 +57,7 @@ Set $k=H^{-14}/q$. On the side of the hit use $c=\Pi_L z/q$. For the second side
 
 [HighScaleStep](SmoothedSDP/HighScaleStep.lean) updates the spaces using normals determined by the two centers, independently of the digit. Each cost increases by at most $w(q)=\log_W q+0.18$. Later displacements have small pairings with the two current directions.
 
-For each occupied center pair choose one translation per digit $0\le j<\lceil H^{18}q^2\rceil$. Its real target is
+For each occupied center pair choose one translation per digit $`0\le j<\lceil H^{18}q^2\rceil`$. Its real target is
 
 $$
  H^{90}(cf^\top-eg^\top)+jH^{100}k^2 ef^\top .

@@ -4,7 +4,7 @@
 
 ## Statement and scope
 
-Let $H$ be an affine space of symmetric matrices given by rational trace equations, $F=H\cap\mathbb S_+^s$, and $C$ a rational symmetric objective. A [valid input](SmoothedSDP/WeakGeometry.lean#L18) supplies a rational feasible center $Y_0$ and rational radii $0<r\le R$ such that
+Let $H$ be an affine space of symmetric matrices given by rational trace equations, $`F=H\cap\mathbb S_+^s`$, and $C$ a rational symmetric objective. A [valid input](SmoothedSDP/WeakGeometry.lean#L18) supplies a rational feasible center $Y_0$ and rational radii $`0<r\le R`$ such that
 
 $$
 H\cap\overline B_F(Y_0,r)\subseteq F\subseteq\overline B_F(Y_0,R).
@@ -12,10 +12,10 @@ $$
 
 Here the balls use the Frobenius norm. The equation and coordinate index sets are finite, nonempty and encoded by binary keys. For a unary precision request $k$, write $x$ for the encoded pair consisting of $k$ and the slice. In at most $(|x|+2)^d$ transitions the machine writes a rational matrix $Y$ satisfying
 
-$$
-Y\in F,\qquad \operatorname{tr}(CY)\le \operatorname{tr}(CZ)+2^{-k}
+```math
+Y\in F,\qquad \mathrm{tr}(CY)\le \mathrm{tr}(CZ)+2^{-k}
         \quad\text{for every real } Z\in F.
-$$
+```
 
 Only the objective is approximated. The validity conditions are premises. This result alone cannot decide feasibility for an arbitrary rational SDP with an unknown feasible set.
 
@@ -23,7 +23,7 @@ Only the objective is approximated. The validity conditions are premises. This r
 
 The iteration uses $q=s^2$ real coordinates. [CutCoordinates](SmoothedSDP/CutCoordinates.lean) forms a rational symmetric matrix $G$ by adding the operator $X\mapsto X-X^\top$ to the Gram operator of the trace equations. Its [kernel](SmoothedSDP/CutTangent.lean) consists precisely of the directions parallel to $H$.
 
-Write $c_j$ and $B_j$ for the coefficients of $t^j$ in $\det(I+tG)$ and $\operatorname{adj}(I+tG)$. For the last index $j$ with $c_j\ne0$, [KernelPoly](SmoothedSDP/KernelPoly.lean) proves that $P=B_j/c_j$ is symmetric, $GP=0$, and $P$ fixes every real vector in $\ker G$. This computes the orthogonal projector even with redundant equations. [KernelProgram](SmoothedSDP/KernelProgram.lean) implements the formula using the [determinant recurrence](Determinant.md).
+Write $c_j$ and $B_j$ for the coefficients of $t^j$ in $\det(I+tG)$ and $\mathrm{adj}(I+tG)$. For the last index $j$ with $c_j\ne0$, [KernelPoly](SmoothedSDP/KernelPoly.lean) proves that $P=B_j/c_j$ is symmetric, $GP=0$, and $P$ fixes every real vector in $\ker G$. This computes the orthogonal projector even with redundant equations. [KernelProgram](SmoothedSDP/KernelProgram.lean) implements the formula using the [determinant recurrence](Determinant.md).
 
 The query at a vector $z$ is $Y_0+Pz$ with the coordinates reshaped into a matrix. [CutProjection](SmoothedSDP/CutProjection.lean) shows that this map lands in $H$, fixes the translated plane, contracts distances and pulls trace functionals back to dot products. Hence an ambient ball can be used even when $H$ is lower dimensional.
 
@@ -31,9 +31,9 @@ The query at a vector $z$ is $Y_0+Pz$ with the coordinates reshaped into a matri
 
 For a query matrix $Y$, let $D$ be the product of its entry denominators, $B=1+\sum_{ij}|DY_{ij}|$ and $\delta=1/(2DB^s)$. The [spectral gap estimate](SmoothedSDP/CutGap.lean#L98) ensures that if $Y$ has a negative eigenvalue, $Y+\delta I$ fails to be positive definite.
 
-Order the coordinates by their [binary keys](SmoothedSDP/KeyRank.lean). In the first leading block of $Y+\delta I$ that fails to be positive definite, the preceding block is positive definite. Completing the square gives a [rational direction](SmoothedSDP/CutDirection.lean#L194) $v$ with $v^\top Yv<0$. The computation [tries all possible last indices](SmoothedSDP/CutForm.lean), using a padded inverse obtained by [Cramer's rule](SmoothedSDP/CutInverse.lean). Only directions whose quadratic form is strictly negative contribute to $N=\sum vv^\top$. For such a failed query, $N\succeq0$ and $\operatorname{tr}(NY)<0$.
+Order the coordinates by their [binary keys](SmoothedSDP/KeyRank.lean). In the first leading block of $Y+\delta I$ that fails to be positive definite, the preceding block is positive definite. Completing the square gives a [rational direction](SmoothedSDP/CutDirection.lean#L194) $v$ with $`v^\top Yv<0`$. The computation [tries all possible last indices](SmoothedSDP/CutForm.lean), using a padded inverse obtained by [Cramer's rule](SmoothedSDP/CutInverse.lean). Only directions whose quadratic form is strictly negative contribute to $N=\sum vv^\top$. For such a failed query, $N\succeq0$ and $`\mathrm{tr}(NY)<0`$.
 
-[CutValid](SmoothedSDP/CutValid.lean#L60) verifies the resulting test. The matrix functional is $-N$ on an infeasible query and $C$ on a feasible query. Its pullback is a rational vector $g$. All feasible points in the first case, and all strictly better feasible points in the second case, lie on the retained side $g^\top(y-z)<0$.
+[CutValid](SmoothedSDP/CutValid.lean#L60) verifies the resulting test. The matrix functional is $-N$ on an infeasible query and $C$ on a feasible query. Its pullback is a rational vector $g$. All feasible points in the first case, and all strictly better feasible points in the second case, lie on the retained side $`g^\top(y-z)<0`$.
 
 ## A ball of good competitors
 
@@ -43,7 +43,7 @@ $$
 \lambda=\frac{\varepsilon}{2LR+\varepsilon},\qquad \rho=\lambda r.
 $$
 
-[good_ball](SmoothedSDP/CutBall.lean#L81) maps the inner ball by $U\mapsto(1-\lambda)Z+\lambda U$. This gives a relative ball of radius $\rho$ consisting of feasible points with objective at most $\operatorname{tr}(CZ)+\varepsilon$. Its center lies within $R$ of $Y_0$. Projection sends the corresponding ambient ball into the relative ball. If every feasible query were worse than this target, the ambient ball would survive every strict cut.
+[good_ball](SmoothedSDP/CutBall.lean#L81) maps the inner ball by $U\mapsto(1-\lambda)Z+\lambda U$. This gives a relative ball of radius $\rho$ consisting of feasible points with objective at most $\mathrm{tr}(CZ)+\varepsilon$. Its center lies within $R$ of $Y_0$. Projection sends the corresponding ambient ball into the relative ball. If every feasible query were worse than this target, the ambient ball would survive every strict cut.
 
 ## Dyadic ellipsoid iteration
 
@@ -57,10 +57,10 @@ $$
 
 For $g\ne0$, [dyadic scaling](SmoothedSDP/EllipsoidRoundBounds.lean#L27) computes $v$ parallel to $g$ with $1/16\le v^\top A v\le1$ from the numerator and denominator lengths of $g^\top A g$. Set $u=Av$. With componentwise truncation toward zero on the grid of mesh $2^{-p}$, the update is
 
-$$
-z'=\operatorname{round}_p(z-\eta u),\qquad
-A'=\operatorname{round}_p\big((1+5\eta^2)A-\eta uu^\top\big).
-$$
+```math
+z'=\mathrm{round}_p(z-\eta u),\qquad
+A'=\mathrm{round}_p\big((1+5\eta^2)A-\eta uu^\top\big).
+```
 
 [advance](SmoothedSDP/EllipsoidRun.lean#L58) proves containment on the retained side, positive definiteness, bounds on the new center and shape, and for a nonzero cut the [determinant contraction](SmoothedSDP/EllipsoidDet.lean#L111) $\det A'\le(1-\eta/32)\det A$. The [invariant](SmoothedSDP/EllipsoidInvariant.lean) includes $2^{-t}I\preceq A_t\preceq 2^{2(b+1)+t}I$. The proof controls the truncation errors in the center and shape separately.
 

@@ -4,14 +4,14 @@
 
 ## Statement
 
-There exist $C>0$, an integer $p$, and two deterministic multitape Turing machines $D_{\rm P},D_{\rm D}$. For every symmetric rational input with $n\ge2$, $1\le m<n(n+1)/2$ and $\ell\ge C\log_2 n$, and for either problem, the chosen machine
+There exist $C>0$, an integer $p$, and two deterministic multitape Turing machines $D_{\mathrm{P}},D_{\mathrm{D}}$. For every symmetric rational input with $n\ge2$, $`1\le m<n(n+1)/2`$ and $\ell\ge C\log_2 n$, and for either problem, the chosen machine
 
 * halts with the correct exact feasibility answer on **every** draw, including zeros of the sign statistic, and
 * has uniform mean first halting time at most $(2N)^p$ over all choices of the $mn(n+1)\ell/2$ independent random bits.
 
 The centering matrices and $\ell$ occur only in the theorem about the distribution. The input tape carries the [binary encoding](SmoothedSDP/DenseCode.lean) of the realized instance. The choice of machine and exponents precedes all quantification over dimensions, fixed data and random bits. The case $m\ge n(n+1)/2$ is outside the theorem.
 
-[lemma3_ordinary_verified](SmoothedSDP/VerifiedTheorem.lean#L34) also gives a standalone approximation transducer and an exact decision machine, uniformly over ordinary symmetric inputs with $n\ge2$ and $1\le m<n(n+1)/2$. The approximation transducer accepts a separate unary precision request and writes a signed rational answer. The grid version supplies the accuracy $\epsilon/2$ with polynomial running time in $N$.
+[lemma3_ordinary_verified](SmoothedSDP/VerifiedTheorem.lean#L34) also gives a standalone approximation transducer and an exact decision machine, uniformly over ordinary symmetric inputs with $n\ge2$ and $`1\le m<n(n+1)/2`$. The approximation transducer accepts a separate unary precision request and writes a signed rational answer. The grid version supplies the accuracy $\epsilon/2$ with polynomial running time in $N$.
 
 ## Conditional reductions
 
@@ -56,21 +56,21 @@ In the machine input, arrays have explicit index keys and self-delimiting rows. 
 
 The maximum can be computed by marking all maximizers. For a list of face estimates $v_i$, set $w_i=\prod_j \mathbf{1}_{v_i\ge v_j}$. [average_max](SmoothedSDP/UniformMaximum.lean#L23) proves that $\sum_i w_i v_i/\sum_i w_i=\max_i v_i$. This handles ties and gives a direct implementation with the verified table operations. The final comparison is strict. An estimate exactly at the threshold triggers the exact branch.
 
-[partial_decision](SmoothedSDP/PartialDecision.lean#L58) stops here and exposes the inconclusive output as a third answer. Each run takes at most $M^d$ transitions for a common $d>0$. Correctness of definitive answers holds for all symmetric inputs with $n\ge2$ and $m\ge1$. For $10^{10}\le m<n(n+1)/2$ and $\ell\ge10^8\log_2 n$, the [probability of an inconclusive answer](Lemma3.md) is at most $W^{-m}+W^{-m/10^{10}}$, where $W=2^\ell$.
+[partial_decision](SmoothedSDP/PartialDecision.lean#L58) stops here and exposes the inconclusive output as a third answer. Each run takes at most $M^d$ transitions for a common $d>0$. Correctness of definitive answers holds for all symmetric inputs with $n\ge2$ and $m\ge1$. For $`10^{10}\le m<n(n+1)/2`$ and $\ell\ge10^8\log_2 n$, the [probability of an inconclusive answer](Lemma3.md) is at most $W^{-m}+W^{-m/10^{10}}$, where $W=2^\ell$.
 
 ### 4. Exact decisions
 
-[Exact.decision](SmoothedSDP/ExactDecisionProof.lean#L37) constructs a machine on ordinary inputs with $2\le n$ and $1\le m<n(n+1)/2$. The [precision program](SmoothedSDP/ExactProgram.lean#L58) computes powers of $S=n^m M$ in unary. [ExactProgramMatrix](SmoothedSDP/ExactProgramMatrix.lean) constructs the bordered pencil for the chosen side and [box_estimate](SmoothedSDP/ExactProgramValue.lean#L20) fixes the homogenizing coordinate at one. [Exact.program](SmoothedSDP/ExactProgram.lean#L77) uses a weak estimate with two extra precision bits and a strict comparison. Its accuracy follows from a [bounded integral polynomial relation](SmoothedSDP/ExactDecisionProof.lean#L19) and the [sign criterion](SmoothedSDP/ExactCriterion.lean). See [ExactDecision.md](ExactDecision.md).
+[Exact.decision](SmoothedSDP/ExactDecisionProof.lean#L37) constructs a machine on ordinary inputs with $2\le n$ and $`1\le m<n(n+1)/2`$. The [precision program](SmoothedSDP/ExactProgram.lean#L58) computes powers of $S=n^m M$ in unary. [ExactProgramMatrix](SmoothedSDP/ExactProgramMatrix.lean) constructs the bordered pencil for the chosen side and [box_estimate](SmoothedSDP/ExactProgramValue.lean#L20) fixes the homogenizing coordinate at one. [Exact.program](SmoothedSDP/ExactProgram.lean#L77) uses a weak estimate with two extra precision bits and a strict comparison. Its accuracy follows from a [bounded integral polynomial relation](SmoothedSDP/ExactDecisionProof.lean#L19) and the [sign criterion](SmoothedSDP/ExactCriterion.lean). See [ExactDecision.md](ExactDecision.md).
 
 ### 5. From per-input costs to the expectation
 
-[Exact.assemble](SmoothedSDP/ExactAssembly.lean#L41) composes the sign test with these two exact decision machines. The auxiliary `Responses` record supplies mathematical comparison values in the cost proof. Its exact answer fields are classical truth values used to specify correctness. The time bound comes from the binary program above. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) proves that its answer equals the comparison value and that its time fits a fixed power of the corresponding charge. This follows from $M\le T_{\rm back}$ and $n^m\le T_{\rm back}$. On the primal side, $m<n(n+1)/2$ ensures $m\le\min(2m,n^2)$.
+[Exact.assemble](SmoothedSDP/ExactAssembly.lean#L41) composes the sign test with these two exact decision machines. The auxiliary `Responses` record supplies mathematical comparison values in the cost proof. Its exact answer fields are classical truth values used to specify correctness. The time bound comes from the binary program above. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) proves that its answer equals the comparison value and that its time fits a fixed power of the corresponding charge. This follows from $M\le T_{\mathrm{back}}$ and $n^m\le T_{\mathrm{back}}$. On the primal side, $`m<n(n+1)/2`$ ensures $m\le\min(2m,n^2)$.
 
 The [probability argument](Lemma3.md) applies the overhead exponent to the individual charges before averaging. It uses [Proposition 2](SmoothedSDP/Proposition2.lean#L54) and a short-encoding count. The exact program can run on every input, but it is invoked only when the first test is inconclusive. [theorem1_binary](SmoothedSDP/VerifiedTheorem.lean#L77) bounds the mean of the least halting time.
 
 ### 6. Simulation on tapes
 
-[Multitape.Machine](SmoothedSDP/Multitape.lean#L52) has finite control, a fixed finite set of two-way tapes and the alphabet $\{0,1,\text{blank}\}$. Each [step](SmoothedSDP/Multitape.lean#L37) reads one symbol on each tape, writes one symbol per tape and moves each head left, right or nowhere. Initially the first input bit is at the designated head. All other cells outside the input are blank.
+[Multitape.Machine](SmoothedSDP/Multitape.lean#L52) has finite control, a fixed finite set of two-way tapes and the alphabet $`\{0,1,\text{blank}\}`$. Each [step](SmoothedSDP/Multitape.lean#L37) reads one symbol on each tape, writes one symbol per tape and moves each head left, right or nowhere. Initially the first input bit is at the designated head. All other cells outside the input are blank.
 
 [compile](SmoothedSDP/Multitape.lean#L146) assigns one tape per stack. At stack-step boundaries, the top bit is under the head and the remaining bits extend to its right. A pop erases the current bit and moves right unless the stack is empty. A push first moves left, then writes the pending bit. Each tape's pending bit is stored in the finite control. The proof covers simultaneous actions across all tapes.
 

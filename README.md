@@ -6,27 +6,27 @@ This repository contains a Lean 4 proof of **Theorem 1** of *Smoothed Analysis o
 
 ## Theorem 1
 
-Fix rational symmetric matrices $A_0,\bar A_1,\ldots,\bar A_m$ of order $n$ and a rational vector $b$ of length $m$. Assume $n\ge 2$ and $1\le m < d=n(n+1)/2$. Set $A_i=\bar A_i+U_i$ for $1\le i\le m$. Draw all $md$ upper triangular entries of the $U_i$ independently and uniformly from $\{0,\ldots,2^\ell-1\}$ and fill in the lower triangles by symmetry.
+Fix rational symmetric matrices $A_0,\bar A_1,\ldots,\bar A_m$ of order $n$ and a rational vector $b$ of length $m$. Assume $n\ge 2$ and $`1\le m < d=n(n+1)/2`$. Set $A_i=\bar A_i+U_i$ for $1\le i\le m$. Draw all $md$ upper triangular entries of the $U_i$ independently and uniformly from $`\{0,\ldots,2^\ell-1\}`$ and fill in the lower triangles by symmetry.
 
 The two decision problems are
 
-$$
+```math
 \text{(P)}\qquad \exists X\in\mathbb S^n,\quad X\succeq 0,\quad
-\operatorname{tr}(A_i X)=b_i \quad (1\le i\le m),
-$$
+\mathrm{tr}(A_i X)=b_i \quad (1\le i\le m),
+```
 
-$$
+```math
 \text{(D)}\qquad \exists x\in\mathbb R^m,\quad A_0+\sum_{i=1}^m x_iA_i\succeq 0.
-$$
+```
 
 There are absolute constants $C>0$ and $p\in\mathbb N$ and two deterministic multitape Turing machines, one for each question. Whenever $\ell\ge C\log_2 n$, each machine halts with the correct answer on every draw, and its mean number of steps satisfies
 
-$$
+```math
 \mathbb E_U[T]\le (2N)^p,\qquad
-N=\operatorname{size}(n,m,A_0,b,\bar A_1,\ldots,\bar A_m)+md\ell.
-$$
+N=\mathrm{size}(n,m,A_0,b,\bar A_1,\ldots,\bar A_m)+md\ell.
+```
 
-Here $\operatorname{size}$ is the length of the [dense binary encoding](SmoothedSDP/DenseCode.lean). The machines receive only the realized data $(n,m,A_0,b,A_1,\ldots,A_m)$. The constants and the machines are fixed before the dimensions, rational data and grid are chosen.
+Here $\mathrm{size}$ is the length of the [dense binary encoding](SmoothedSDP/DenseCode.lean). The machines receive only the realized data $(n,m,A_0,b,A_1,\ldots,A_m)$. The constants and the machines are fixed before the dimensions, rational data and grid are chosen.
 
 In [`SmoothedSDP.theorem1_paper`](SmoothedSDP/PaperTheorem.lean#L16), `dual = false` selects [(P)](SmoothedSDP/VerifiedTheorem.lean#L127) and `dual = true` selects [(D)](SmoothedSDP/VerifiedTheorem.lean#L132). The last inequality averages the first halting time over the finite product of all draws. The result is an existence theorem. This repository supplies proofs, with no numerical solver interface.
 
@@ -68,15 +68,18 @@ Start with [`Fidelity.Manuscript`](audit/Statement.lean#L61). It specifies the p
 
 For a concrete test of exactness, consider
 
-$$
-\begin{pmatrix}0&1\\1&x\end{pmatrix}\succeq 0.
-$$
+```math
+\begin{pmatrix}
+0 & 1 \\
+1 & x
+\end{pmatrix}\succeq 0.
+```
 
 The determinant is $-1$ for every $x$. Changing the top-left entry to any $\delta>0$ makes $x=1/\delta$ feasible. [Boundary.lean](audit/Boundary.lean#L19) proves infeasibility of the original pencil and feasibility after the change. It also checks that the dual machine must reject the original input.
 
 ## Proof guide
 
-The algorithm immediately accepts (P) if $b=0$ and (D) if $A_0\succeq 0$. In the other cases it tries to certify the sign of a scalar by weak SDP optimization. If the sign is inconclusive, it invokes an [exact algorithm](SmoothedSDP/VerifiedTheorem.lean#L18) with running time $n^{O(m)}\operatorname{poly}(M)$, where $M$ is the realized input length.
+The algorithm immediately accepts (P) if $b=0$ and (D) if $A_0\succeq 0$. In the other cases it tries to certify the sign of a scalar by weak SDP optimization. If the sign is inconclusive, it invokes an [exact algorithm](SmoothedSDP/VerifiedTheorem.lean#L18) with running time $`n^{O(m)}\,\mathrm{poly}(M)`$, where $M$ is the realized input length.
 
 For bounded $m$ this cost is already polynomial. For sufficiently large $m$, Proposition 2 bounds the probability that the scalar is close to zero, including zero itself. A separate [count of short input codes](SmoothedSDP/ShortCode.lean#L62) accounts for draws on which the precision chosen from $M$ may be too low. Together the two estimates [bound the expected cost](SmoothedSDP/BitExpectation.lean#L42) of the exact calls.
 
