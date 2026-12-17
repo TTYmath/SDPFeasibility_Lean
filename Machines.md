@@ -1,6 +1,6 @@
 # From binary stacks to multitape Turing machines
 
-[theorem1_verified](SmoothedSDP/VerifiedTheorem.lean#L97) and [lemma3_verified](SmoothedSDP/VerifiedTheorem.lean#L52) are proved without external solver hypotheses for the admissible dimensions. [Theorem 1 with the model written out](SmoothedSDP/PaperTheorem.lean#L16) displays the decision predicates and average explicitly. The proof uses [weak optimization](WeakOptimization.md) both for [partial decision](SmoothedSDP/PartialDecision.lean#L58) and for [exact decision](ExactDecision.md).
+[theorem1_paper_with_tail](SmoothedSDP/PaperTheorem.lean#L16) and [lemma3_verified](SmoothedSDP/VerifiedTheorem.lean#L52) are proved without external solver hypotheses for the admissible dimensions. Theorem 1 displays the decision predicates, the mean and the strict running time tail explicitly. The proof uses [weak optimization](WeakOptimization.md) both for [partial decision](SmoothedSDP/PartialDecision.lean#L58) and for [exact decision](ExactDecision.md).
 
 ## Statement
 
@@ -15,7 +15,7 @@ The centering matrices and $\ell$ occur only in the theorem about the distributi
 
 ## Conditional reductions
 
-The [conditional reduction](SmoothedSDP/TuringTheorem.lean#L217) models the two exact solvers used in Appendix A.1. Its hypotheses specify deterministic binary machines with the encodings of this project and allow fixed polynomial overhead for simulation, recoding and writing the answers. The proof of [theorem1_verified](SmoothedSDP/VerifiedTheorem.lean#L97) uses the [direct exact decision procedure](ExactDecision.md), so neither solver is a hypothesis of that theorem.
+The [conditional reduction](SmoothedSDP/TuringTheorem.lean#L217) models the two exact solvers used in Appendix A.1. Its hypotheses specify deterministic binary machines with the encodings of this project and allow fixed polynomial overhead for simulation, recoding and writing the answers. The proof of [theorem1_paper_with_tail](SmoothedSDP/PaperTheorem.lean#L16) uses the [direct exact decision procedure](ExactDecision.md), so neither solver is a hypothesis of that theorem.
 
 | Input to the conditional reduction | Meaning and source |
 | --- | --- |
@@ -64,7 +64,7 @@ The maximum can be computed by marking all maximizers. For a list of face estima
 
 ### 5. From per-input costs to the expectation
 
-[Exact.assemble](SmoothedSDP/ExactAssembly.lean#L41) composes the sign test with these two exact decision machines. The auxiliary `Responses` record supplies mathematical comparison values in the cost proof. Its exact answer fields are classical truth values used to specify correctness. The time bound comes from the binary program above. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) proves that its answer equals the comparison value and that its time fits a fixed power of the corresponding charge. This follows from $M\le T_{\mathrm{back}}$ and $n^m\le T_{\mathrm{back}}$. On the primal side, $`m<n(n+1)/2`$ ensures $m\le\min(2m,n^2)$.
+[Exact.assemble_pointwise](SmoothedSDP/ExactAssembly.lean#L42) composes the sign test with these two exact decision machines. The auxiliary `Responses` record supplies mathematical comparison values in the cost proof. Its exact answer fields are classical truth values used to specify correctness. The time bound comes from the binary program above. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) proves that its answer equals the comparison value and that its time fits a fixed power of the corresponding charge. This follows from $M\le T_{\mathrm{back}}$ and $n^m\le T_{\mathrm{back}}$. On the primal side, $`m<n(n+1)/2`$ ensures $m\le\min(2m,n^2)$.
 
 The [probability argument](Lemma3.md) applies the overhead exponent to the individual charges before averaging. It uses [Proposition 2](SmoothedSDP/Proposition2.lean#L54) and a short-encoding count. The exact program can run on every input, but it is invoked only when the first test is inconclusive. [theorem1_binary](SmoothedSDP/VerifiedTheorem.lean#L77) bounds the mean of the least halting time.
 
@@ -77,9 +77,10 @@ The [probability argument](Lemma3.md) applies the overhead exponent to the indiv
 * [simulate](SmoothedSDP/Multitape.lean#L255) preserves the decision within $2t$ transitions whenever the stack computation halts within $t$.
 * [simulate_word](SmoothedSDP/Multitape.lean#L260) preserves the entire output word. [Writes](SmoothedSDP/Multitape.lean#L107) requires this word to begin at the final head position on the designated tape, with every other cell of that tape blank. This gives [weak optimization](SmoothedSDP/TuringTheorem.lean#L72) and [both parts of Lemma 3](SmoothedSDP/VerifiedTheorem.lean#L52) in the tape model.
 * [transfer](SmoothedSDP/TuringTheorem.lean#L35) compares **least** halting times pointwise on the grid. If the original average is at most $(2N)^p$, then the simulated average is at most $2(2N)^p\le(2N)^{p+1}$. The grid threshold is unchanged.
+* [RuntimeTail.time_tail](SmoothedSDP/RuntimeTail.lean#L55) applies the same factor of two to the cost on each draw. The [full theorem](SmoothedSDP/PaperTheorem.lean#L16) uses $(2N)^{p+1}$ as the cutoff for the simulated machine as well as the bound on its average.
 
 The [primal](SmoothedSDP/VerifiedTheorem.lean#L127) and [dual](SmoothedSDP/VerifiedTheorem.lean#L132) theorems follow from the same common bound. The [one-constraint primal result](SmoothedSDP/TuringTheorem.lean#L192) additionally holds for $\ell=0$.
 
 ## Reproduction
 
-Follow the [verification instructions](README.md) to run [Audit.lean](Audit.lean) and replay the proofs. The audit checks the axioms and dependencies of the main theorems. It compares the statement of Theorem 1 with the conclusion of the conditional reduction after removing the two solver hypotheses. It checks that the proof uses the direct decision procedure, weak optimizer and Turing simulation. Practical program extraction is outside this formalization.
+Follow the [verification instructions](README.md) to run [Audit.lean](Audit.lean) and replay the proofs. The audit checks the axioms and dependencies of the main theorems. It compares the [mean bound](SmoothedSDP/VerifiedTheorem.lean#L97) with the conclusion of the conditional reduction after removing the two solver hypotheses. It checks that the proof uses the direct decision procedure, weak optimizer, Turing simulation and running time tail estimate. Practical program extraction is outside this formalization.

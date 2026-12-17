@@ -13,7 +13,7 @@ This guide explains how the proof bounds the costs of the verified programs and 
 | [theorem1_full](SmoothedSDP/FullCost.lean#L43) | Correctness for every draw and a polynomial bound on the expected charge of [execute](SmoothedSDP/OperationRun.lean#L109) | Same responses and the interpretation of the specified charges |
 | [theorem1](SmoothedSDP/MachineTheorem.lean#L111) | A uniform binary decision machine for each problem, with a polynomial bound on its mean first halting time | [Implementations](SmoothedSDP/MachineTheorem.lean#L37) of the two ordinary-input phases within polynomial overhead, in addition to the solver contracts |
 
-The word `full` in these names means that each call is charged at its full upper bound. The table records assumptions of intermediate results. [Exact.assemble](SmoothedSDP/ExactAssembly.lean#L41) proves the final conclusion using the actual machines over the dimensions required by Theorem 1.
+The word `full` in these names means that each call is charged at its full upper bound. The table records assumptions of intermediate results. [Exact.assemble_pointwise](SmoothedSDP/ExactAssembly.lean#L42) bounds the cost of the actual machines on each draw in the dimensions of Theorem 1.
 
 ## Algorithmic estimates used in the charge model
 
@@ -53,10 +53,12 @@ For $`10^{10}\le m<n(n+1)/2`$ and $\ell\ge10^8\log_2 n$, [partial_decision](Smoo
 
 [BitExpectation.lean](SmoothedSDP/BitExpectation.lean#L42) absorbs both tails. If each phase incurs a power $q$ of its charge, one sufficient grid constant is $C=10^8+2\cdot10^{10}Kq$. The exponent $q$ is applied to the individual costs **before** taking expectations. The direct operation theorem uses $q=1$. All these constants are sufficient for an asymptotic proof and are very large.
 
+[RuntimeTail.time_tail](SmoothedSDP/RuntimeTail.lean#L55) also controls the probability that the first halting time exceeds the same polynomial. Below the cutoff on $m$ the event is empty. Otherwise, any slow draw must be in the union of the two events above, whose total probability is at most $W^{-cm}$ for $c=1/(2\cdot 10^{10})$. This includes the factor of two for the tape simulation.
+
 ## Binary machines
 
 [BitMachine.lean](SmoothedSDP/BitMachine.lean) defines deterministic finite control with finitely many binary stacks. Each transition sees only the top bits and emptiness flags and may push, pop or leave each stack unchanged. [BitMachineCompose.lean](SmoothedSDP/BitMachineCompose.lean#L196) proves that copying an input of length $M$ and entering the sign phase takes $2M+2$ transitions. The estimate uses a looser allowance of $4M+5$. The exact phase starts only if the first phase returns no decision.
 
 [Implementation](SmoothedSDP/MachineTheorem.lean#L37) requires fixed machines for [front](SmoothedSDP/OperationRun.lean#L75) and [back](SmoothedSDP/OperationRun.lean#L93) on ordinary symmetric rational inputs. Each must return its prescribed result within a fixed power of its own charge. This hypothesis contains no grid, probability or mean bound. [theorem1](SmoothedSDP/MachineTheorem.lean#L111) constructs the two final machines before quantifying over instances and proves correctness and an expectation bound for their least halting times.
 
-Lean verifies [exact decisions](SmoothedSDP/VerifiedTheorem.lean#L18) directly. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) fits these decisions into the charge estimates for the admissible dimensions. [Exact.assemble](SmoothedSDP/ExactAssembly.lean#L41) combines them with the sign test. [Machines.md](Machines.md) describes the construction and the transfer to deterministic Turing machines.
+Lean verifies [exact decisions](SmoothedSDP/VerifiedTheorem.lean#L18) directly. [Decision.machine](SmoothedSDP/ExactAssembly.lean#L17) fits these decisions into the charge estimates for the admissible dimensions. [Exact.assemble_pointwise](SmoothedSDP/ExactAssembly.lean#L42) combines them with the sign test. [Machines.md](Machines.md) describes the construction and the transfer to deterministic Turing machines.

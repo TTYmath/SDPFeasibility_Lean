@@ -1,6 +1,6 @@
 # The matrix case of Lemma 5
 
-[Equation41.lean](SmoothedSDP/Equation41.lean) gives two statements. The first, [equation41](SmoothedSDP/Equation41.lean#L19), is inequality (40) in Section 6. The declaration name retains the numbering used when the proof was formalized. An [expanded version](SmoothedSDP/Equation41.lean#L41) writes the positive part over the reals and substitutes the formula for each exponent. The second bounds the probability of a successful second draw after fixing the first draw. [MatrixRow.lean](SmoothedSDP/MatrixRow.lean#L49) then proves the third row of Lemma 5 with no further probability hypothesis.
+[Equation41.lean](SmoothedSDP/Equation41.lean) gives two statements. The first, [equation41](SmoothedSDP/Equation41.lean#L19), gives the bound on the saving from the pivot columns in Section 6.3, with an extra unit allowed in the parameter count. The declaration name retains the numbering used when the proof was formalized. An [expanded version](SmoothedSDP/Equation41.lean#L41) writes the positive part over the reals and substitutes the formula for each exponent. The second bounds the probability of a successful second draw after fixing the first draw. [MatrixRow.lean](SmoothedSDP/MatrixRow.lean#L49) then proves the third row of Lemma 5 with no further probability hypothesis.
 
 ## The saving
 

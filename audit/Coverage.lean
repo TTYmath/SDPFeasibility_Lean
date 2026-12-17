@@ -39,9 +39,9 @@ theorem unchanged (A : Fin m → Square n) (ℓ : ℕ) :
 def answers (D : Device) (x : List Bool) (Q : Prop) : Prop :=
   ∃ t r, 0 < t ∧ First D x t r ∧ (r = true ↔ Q)
 
-theorem at_zero {D : Device} {p : ℕ} {A₀ : Square n} {b : Fin m → ℚ}
+theorem at_zero {D : Device} {c C : ℝ} {p : ℕ} {A₀ : Square n} {b : Fin m → ℚ}
     {A : Fin m → Square n} {Q : (Fin m → Square n) → Prop}
-    (h : guarantee D p ℓ A₀ b A Q) : answers D (code A₀ b A) (Q A) := by
+    (h : guarantee D c C p ℓ A₀ b A Q) : answers D (code A₀ b A) (Q A) := by
   obtain ⟨t, ht, _⟩ := h
   obtain ⟨r, hr, hq⟩ := ht (zeroDraw n m ℓ)
   rw [unchanged] at hr hq
@@ -54,7 +54,7 @@ theorem every_input (h : Manuscript) :
       ∀ (A₀ : Square n) (b : Fin m → ℚ) (A : Fin m → Square n),
         symmetric A₀ → (∀ i, symmetric (A i)) →
         answers P (code A₀ b A) (primal b A) ∧ answers D (code A₀ b A) (dual A₀ A) := by
-  obtain ⟨P, D, C, p, _, hPD⟩ := h
+  obtain ⟨P, D, _, C, _, _, _, hPD⟩ := h
   refine ⟨P, D, ?_⟩
   intro n m hn hm hd A₀ b A h₀ hA
   obtain ⟨ℓ, hl⟩ := exists_nat_gt (C * (Real.log n / Real.log 2))

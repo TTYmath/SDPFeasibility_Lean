@@ -532,6 +532,8 @@ run_cmd do
 #print axioms SmoothedSDP.theorem1_primal_verified
 #print axioms SmoothedSDP.theorem1_dual_verified
 #print axioms SmoothedSDP.theorem1_paper
+#print axioms SmoothedSDP.RuntimeTail.time_tail
+#print axioms SmoothedSDP.theorem1_paper_with_tail
 
 #print SmoothedSDP.Exact.Decision
 #print SmoothedSDP.Exact.good
@@ -560,6 +562,8 @@ run_cmd do
 #check SmoothedSDP.theorem1_primal_verified
 #check SmoothedSDP.theorem1_dual_verified
 #check SmoothedSDP.theorem1_paper
+#check SmoothedSDP.RuntimeTail.time_tail
+#check SmoothedSDP.theorem1_paper_with_tail
 
 -- Compare the actual conclusions in Lean. Removing the first two
 -- binders from the version 11 statements must leave the version 12 types.
@@ -591,7 +595,7 @@ run_cmd do
       `SmoothedSDP.theorem1_verified,
       `SmoothedSDP.theorem1_primal_verified,
       `SmoothedSDP.theorem1_dual_verified,
-      `SmoothedSDP.theorem1_paper]
+      `SmoothedSDP.theorem1_paper, `SmoothedSDP.theorem1_paper_with_tail]
   let improved := solved ++ #[`SmoothedSDP.weak_optimization_turing,
       `SmoothedSDP.lemma3_approx_turing,
       `SmoothedSDP.lemma3_turing,
@@ -982,11 +986,12 @@ run_cmd do
       `SmoothedSDP.Exact.verdict_correct,
       `SmoothedSDP.Exact.program,
       `SmoothedSDP.Exact.decision]
-    let final := probability ++ #[`SmoothedSDP.proposition2, `SmoothedSDP.Work.residual_tail,
+    let pointwise := probability ++ #[`SmoothedSDP.proposition2, `SmoothedSDP.Work.residual_tail,
       `SmoothedSDP.Work.fallback, `SmoothedSDP.Binary.short_probability,
-      `SmoothedSDP.Exact.Decision.machine, `SmoothedSDP.Exact.assemble,
+      `SmoothedSDP.Exact.Decision.machine, `SmoothedSDP.Exact.assemble_pointwise,
       `SmoothedSDP.Uniform.Published.front_machine, `SmoothedSDP.BitMachine.Runs.first,
-      `SmoothedSDP.theorem1_charged, `SmoothedSDP.single_run, `SmoothedSDP.theorem1_binary]
+      `SmoothedSDP.theorem1_charged, `SmoothedSDP.single_run]
+    let final := pointwise ++ #[`SmoothedSDP.Exact.assemble, `SmoothedSDP.theorem1_binary]
     if solved.contains root then
       for n in direct do
         unless visited.contains n do throwError "Missing exact-decision dependency {n} for {root}"
@@ -997,8 +1002,10 @@ run_cmd do
           `SmoothedSDP.theorem1_of_exact, `SmoothedSDP.lemma3_of_exact] do
         if visited.contains n then throwError "Unexpected external solver dependency {n} for {root}"
     let required :=
-      if root == `SmoothedSDP.theorem1_paper then
-        final ++ transfer ++ #[`SmoothedSDP.theorem1_verified, `SmoothedSDP.Sign.Primal,
+      if root == `SmoothedSDP.theorem1_paper || root == `SmoothedSDP.theorem1_paper_with_tail then
+        pointwise ++ transfer ++ #[`SmoothedSDP.theorem1_paper_with_tail,
+          `SmoothedSDP.RuntimeTail.time_tail, `SmoothedSDP.RuntimeTail.decay,
+          `SmoothedSDP.Work.phases, `SmoothedSDP.Sign.Primal,
           `SmoothedSDP.Sign.Dual, `SmoothedSDP.perturbedRat, `SmoothedSDP.Binary.encode]
       else if root == `SmoothedSDP.theorem1_binary then final
       else if root == `SmoothedSDP.theorem1_verified ||

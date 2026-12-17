@@ -37,23 +37,18 @@ theorem Decision.machine {h : ℕ} (R : Responses h) (hh : 1 ≤ h)
   rw [← hr', pow_mul, sq]
   exact hE.mono (Nat.pow_le_pow_left (Nat.mul_le_mul hexp (Instance.back_le R s a)) _)
 
-/-- The same exponent works on all inputs and for either feasibility problem. -/
-theorem assemble (primal : Decision false) (dual : Decision true) :
-    ∃ (C : ℝ) (p : ℕ) (D : Bool → BitMachine.Machine Bool), 0 < C ∧
+/-- Retain the cost bound on each draw of the two-stage binary machine.
+Both the expectation and the tail estimate use this same construction. -/
+theorem assemble_pointwise (primal : Decision false) (dual : Decision true) :
+    ∃ (h d : ℕ) (alg : Algorithms h) (D : Bool → BitMachine.Machine Bool),
     ∀ {n m ℓ : ℕ} [NeZero n] [NeZero m] (A₀ : Matrix (Fin n) (Fin n) ℚ)
       (b : Fin m → ℚ) (A : RatTuple n m),
       (∀ i, (realTuple A i).IsHermitian) →
       (A₀.map (Rat.cast : ℚ → ℝ)).IsHermitian →
-      m < n * (n + 1) / 2 → C * Real.logb 2 n ≤ (ℓ : ℝ) →
-      ∀ dual : Bool,
-      (∀ U : Perturbation n m ℓ, let X := perturbedRat A U
-        let x := Binary.encode A₀ b X
-        ∃ a, BitMachine.Runs (D dual) x (BitMachine.time (D dual) x) a ∧
-          (a = true ↔ feasible (realTuple X) (A₀.map (Rat.cast : ℚ → ℝ))
-            (fun i => (b i : ℝ)) dual)) ∧
-      mean (fun U : Perturbation n m ℓ =>
-        (BitMachine.time (D dual) (Binary.encode A₀ b (perturbedRat A U)) : ℝ))
-        ≤ (2 * (gridSize A₀ b A ℓ : ℝ)) ^ p := by
+      m < n * (n + 1) / 2 → ∀ (s : Bool) (U : Perturbation n m ℓ),
+        let X := perturbedRat A U
+        Runs (D s) (Binary.encode A₀ b X) (Work.charge alg A₀ b X s d)
+          (Work.decideSDP alg A₀ b X s) := by
   letI : Closure := closure
   letI : NatOps := natOps
   letI : Arithmetic := arithmetic
@@ -71,25 +66,42 @@ theorem assemble (primal : Decision false) (dual : Decision true) :
   let d := i false + i true + j false + j true + 1
   have hf (s : Bool) : i s ≤ d := by unfold d; cases s <;> omega
   have he (s : Bool) : j s ≤ d := by unfold d; cases s <;> omega
-  refine ⟨gridExponent (Work.K h * d), Work.totalDegree h d, fun s => compose (F s) (E s),
-    ?_, ?_⟩
+  refine ⟨h,d,R.full,fun s => compose (F s) (E s),?_⟩
+  intro n m ℓ _ _ A₀ b A hA h₀ hdim s U
+  have hX : ∀ i, (realTuple (perturbedRat A U) i).IsHermitian := by
+    have heq : realTuple (perturbedRat A U) = perturbed (realTuple A) U := cast_perturbedRat A U
+    rw [heq]
+    exact symmetric hA U
+  let a : Instance := ⟨n,m,A₀,b,perturbedRat A U,order_ge_two hdim,NeZero.pos m,hX,h₀⟩
+  have ha : 0 < a.size := lt_of_lt_of_le (by decide : 0 < 2) a.size_ge
+  exact single_run A₀ b _ s
+    ((hi s a).mono (Nat.pow_le_pow_right (ha.trans_le (Instance.front_le R s a)) (hf s)))
+    ((hj s a hdim).mono (Nat.pow_le_pow_right (ha.trans_le (Instance.back_le R s a)) (he s)))
+
+/-- The same exponent works on all inputs and for either feasibility problem. -/
+theorem assemble (primal : Decision false) (dual : Decision true) :
+    ∃ (C : ℝ) (p : ℕ) (D : Bool → BitMachine.Machine Bool), 0 < C ∧
+    ∀ {n m ℓ : ℕ} [NeZero n] [NeZero m] (A₀ : Matrix (Fin n) (Fin n) ℚ)
+      (b : Fin m → ℚ) (A : RatTuple n m),
+      (∀ i, (realTuple A i).IsHermitian) →
+      (A₀.map (Rat.cast : ℚ → ℝ)).IsHermitian →
+      m < n * (n + 1) / 2 → C * Real.logb 2 n ≤ (ℓ : ℝ) →
+      ∀ dual : Bool,
+      (∀ U : Perturbation n m ℓ, let X := perturbedRat A U
+        let x := Binary.encode A₀ b X
+        ∃ a, BitMachine.Runs (D dual) x (BitMachine.time (D dual) x) a ∧
+          (a = true ↔ feasible (realTuple X) (A₀.map (Rat.cast : ℚ → ℝ))
+            (fun i => (b i : ℝ)) dual)) ∧
+      mean (fun U : Perturbation n m ℓ =>
+        (BitMachine.time (D dual) (Binary.encode A₀ b (perturbedRat A U)) : ℝ))
+        ≤ (2 * (gridSize A₀ b A ℓ : ℝ)) ^ p := by
+  obtain ⟨h,d,alg,D,run⟩ := assemble_pointwise primal dual
+  refine ⟨gridExponent (Work.K h * d), Work.totalDegree h d, D, ?_, ?_⟩
   · unfold gridExponent
     positivity
   intro n m ℓ _ _ A₀ b A hA h₀ hdim bits s
-  obtain ⟨hc,ht⟩ := theorem1_charged R.full A₀ b A hA h₀ hdim s d bits
-  have hr (U : Perturbation n m ℓ) :
-      Runs (compose (F s) (E s)) (Binary.encode A₀ b (perturbedRat A U))
-        (Work.charge R.full A₀ b (perturbedRat A U) s d)
-        (Work.decideSDP R.full A₀ b (perturbedRat A U) s) := by
-    have hX : ∀ i, (realTuple (perturbedRat A U) i).IsHermitian := by
-      have heq : realTuple (perturbedRat A U) = perturbed (realTuple A) U := cast_perturbedRat A U
-      rw [heq]
-      exact symmetric hA U
-    let a : Instance := ⟨n,m,A₀,b,perturbedRat A U,order_ge_two hdim,NeZero.pos m,hX,h₀⟩
-    have ha : 0 < a.size := lt_of_lt_of_le (by decide : 0 < 2) a.size_ge
-    exact single_run A₀ b _ s
-      ((hi s a).mono (Nat.pow_le_pow_right (ha.trans_le (Instance.front_le R s a)) (hf s)))
-      ((hj s a hdim).mono (Nat.pow_le_pow_right (ha.trans_le (Instance.back_le R s a)) (he s)))
+  obtain ⟨hc,ht⟩ := theorem1_charged alg A₀ b A hA h₀ hdim s d bits
+  have hr := run (ℓ := ℓ) A₀ b A hA h₀ hdim s
   refine ⟨fun U => ⟨_, (hr U).first.1, hc U⟩, le_trans ?_ ht⟩
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
   exact Finset.sum_le_sum fun U _ => Nat.cast_le.mpr (hr U).first.2

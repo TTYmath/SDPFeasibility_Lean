@@ -16,18 +16,19 @@ open Fidelity
 #print Fidelity.psd
 #print Fidelity.primal
 #print Fidelity.dual
-#check SmoothedSDP.theorem1_paper
+#check SmoothedSDP.theorem1_paper_with_tail
 #check Fidelity.code_unique
 #check Fidelity.grid_independent
 #check Fidelity.run_iff
 #check Fidelity.first_iff
+#check Fidelity.same_slow_count
 #check Fidelity.guarantee_iff
 #check Fidelity.manuscript_verified
 #check Fidelity.every_input Fidelity.manuscript_verified
 #check Fidelity.four_answers
 #check Fidelity.Boundary.arbitrarily_close
 #check Fidelity.Boundary.forced_rejection Fidelity.manuscript_verified
-#print axioms SmoothedSDP.theorem1_paper
+#print axioms SmoothedSDP.theorem1_paper_with_tail
 #print axioms Fidelity.manuscript_verified
 #print axioms Fidelity.Boundary.forced_rejection
 
